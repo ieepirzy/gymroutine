@@ -1,0 +1,121 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.days{display:flex;gap:8px;flex-wrap:wrap;padding:1rem 0 1.5rem}
+.day-btn{padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;font-size:13px;cursor:pointer;color:var(--color-text-secondary);transition:all 0.15s}
+.day-btn.active{background:var(--color-background-secondary);border-color:var(--color-border-primary);color:var(--color-text-primary);font-weight:500}
+.section{margin-bottom:1.25rem}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
+.exercise{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.exercise:last-child{border-bottom:none}
+.ex-name{font-size:14px;color:var(--color-text-primary)}
+.ex-note{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.ex-sets{font-size:13px;color:var(--color-text-secondary);white-space:nowrap;margin-left:12px}
+.day-header{margin-bottom:1.25rem}
+.day-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.day-sub{font-size:13px;color:var(--color-text-secondary);margin-top:3px}
+.flag{display:inline-block;font-size:11px;background:var(--color-background-warning);color:var(--color-text-warning);border-radius:var(--border-radius-md);padding:2px 8px;margin-left:8px;vertical-align:middle}
+</style>
+
+<div class="days" id="day-tabs"></div>
+<div id="content"></div>
+
+<script>
+const days=[
+  {id:"legs",label:"Day 1 — Legs",sub:"Lower body + core finisher",sections:[
+    {label:"quads",items:[
+      {name:"Leg press",note:"Wide stance hits glutes too",sets:"3 × 6–8"},
+      {name:"Leg extension",note:"Quad isolation, slow descent",sets:"3 × 6–8"},
+    ]},
+    {label:"hamstrings",items:[
+      {name:"Leg curl machine",note:"Don't skip this — balances knee health",sets:"3 × 6–8",flag:"don't skip"},
+    ]},
+    {label:"glutes",items:[
+      {name:"Hip thrust / glute machine",note:"Full squeeze at top",sets:"3 × 6–8"},
+    ]},
+    {label:"inner thigh",items:[
+      {name:"Adductor machine",note:"Slow and controlled",sets:"3 × 8–10"},
+    ]},
+    {label:"calves",items:[
+      {name:"Calf raise machine",note:"Full range, pause at top",sets:"3 × 10–12"},
+    ]},
+    {label:"core finisher",items:[
+      {name:"Hanging leg raises",note:"10 up, 5 each side alternating",sets:"2 × 20"},
+      {name:"Angled sit-up machine",note:"Optional — if energy allows",sets:"2 × 15"},
+    ]},
+  ]},
+  {id:"arms",label:"Day 2 — Arms & Shoulders",sub:"Biceps, triceps, delts + core finisher",sections:[
+    {label:"biceps",items:[
+      {name:"Cable bar curl",note:"Elbows stay pinned, slow lower",sets:"3 × 6–8"},
+      {name:"Cable strap curl",note:"Wrist strap, elbow at 90°",sets:"3 × 6–8"},
+    ]},
+    {label:"triceps",items:[
+      {name:"Seated pushdown machine",note:"Full extension, controlled return",sets:"3 × 6–8"},
+      {name:"Cable rope pushdown",note:"Flare hands at bottom",sets:"3 × 6–8"},
+    ]},
+    {label:"shoulders",items:[
+      {name:"Seated lateral raise",note:"Bench turned around, seat near-vertical",sets:"3 × 8–10"},
+      {name:"Rear delt cable pull",note:"Face pull or reverse fly — shoulder health",sets:"3 × 10–12"},
+    ]},
+    {label:"forearms",items:[
+      {name:"Wrist curl",note:"Both directions if possible",sets:"2 × 12"},
+    ]},
+    {label:"core finisher",items:[
+      {name:"Hanging leg raises",note:"10 up, 5 each side alternating",sets:"2 × 20"},
+      {name:"Angled sit-up machine",note:"Optional",sets:"2 × 15"},
+    ]},
+  ]},
+  {id:"chestback",label:"Day 3 — Chest & Back",sub:"Push + pull + core finisher",sections:[
+    {label:"chest",items:[
+      {name:"Chest press machine",note:"Mind-muscle, slow eccentric",sets:"3 × 6–8"},
+      {name:"Incline chest press machine",note:"Upper chest focus",sets:"3 × 6–8"},
+      {name:"Cable fly (crossing)",note:"Inner chest — hands cross slightly at peak",sets:"3 × 8–10"},
+    ]},
+    {label:"back",items:[
+      {name:"Seated row machine",note:"Squeeze scapula, slow return",sets:"3 × 6–8"},
+      {name:"Lat pulldown",note:"Wide grip, elbows drive down",sets:"3 × 6–8"},
+    ]},
+    {label:"core finisher",items:[
+      {name:"Hanging leg raises",note:"10 up, 5 each side alternating",sets:"2 × 20"},
+      {name:"Angled sit-up machine",note:"Optional",sets:"2 × 15"},
+    ]},
+  ]},
+  {id:"cardio",label:"Day 4 — Cardio",sub:"Low intensity, high consistency",sections:[
+    {label:"choose one",items:[
+      {name:"Stairmaster",note:"20–30 min, conversational pace",sets:""},
+      {name:"Treadmill incline walk",note:"5–8% incline, 5–6 km/h",sets:""},
+    ]},
+    {label:"notes",items:[
+      {name:"Target ~120–140 bpm",note:"Zone 2 — fat burning, recovery friendly",sets:""},
+      {name:"Grocery run after",note:"Plan your protein for the week",sets:""},
+    ]},
+  ]}
+];
+
+let active=0;
+function render(){
+  document.getElementById('day-tabs').innerHTML=days.map((d,i)=>`<button class="day-btn${i===active?' active':''}" onclick="setDay(${i})">${d.label}</button>`).join('');
+  const d=days[active];
+  document.getElementById('content').innerHTML=`
+    <div class="day-header">
+      <div class="day-title">${d.label}</div>
+      <div class="day-sub">${d.sub}</div>
+    </div>
+    ${d.sections.map(s=>`
+      <div class="section">
+        <div class="section-label">${s.label}</div>
+        ${s.items.map(e=>`
+          <div class="exercise">
+            <div>
+              <div class="ex-name">${e.name}${e.flag?`<span class="flag">${e.flag}</span>`:''}</div>
+              ${e.note?`<div class="ex-note">${e.note}</div>`:''}
+            </div>
+            ${e.sets?`<div class="ex-sets">${e.sets}</div>`:''}
+          </div>
+        `).join('')}
+      </div>
+    `).join('')}
+  `;
+}
+function setDay(i){active=i;render();}
+render();
+</script>
