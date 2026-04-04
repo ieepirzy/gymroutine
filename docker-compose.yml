@@ -2,7 +2,7 @@ services:
   tools:
     image: nginx:alpine
     ports:
-      - "10.8.0.1:8000:80"
+      - "8000:80"
     volumes:
       - ./gym_routine.html:/usr/share/nginx/html:ro
     restart: unless-stopped
