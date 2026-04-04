@@ -1,121 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-.days{display:flex;gap:8px;flex-wrap:wrap;padding:1rem 0 1.5rem}
-.day-btn{padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;font-size:13px;cursor:pointer;color:var(--color-text-secondary);transition:all 0.15s}
-.day-btn.active{background:var(--color-background-secondary);border-color:var(--color-border-primary);color:var(--color-text-primary);font-weight:500}
-.section{margin-bottom:1.25rem}
-.section-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
-.exercise{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
-.exercise:last-child{border-bottom:none}
-.ex-name{font-size:14px;color:var(--color-text-primary)}
-.ex-note{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
-.ex-sets{font-size:13px;color:var(--color-text-secondary);white-space:nowrap;margin-left:12px}
-.day-header{margin-bottom:1.25rem}
-.day-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
-.day-sub{font-size:13px;color:var(--color-text-secondary);margin-top:3px}
-.flag{display:inline-block;font-size:11px;background:var(--color-background-warning);color:var(--color-text-warning);border-radius:var(--border-radius-md);padding:2px 8px;margin-left:8px;vertical-align:middle}
-</style>
+  :root {
+    --bg: #0c0c0c;
+    --bg2: #141414;
+    --bg3: #1c1c1c;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --text2: #888;
+    --text3: #555;
+    --accent: #7ee8c7;
+    --accent-dim: rgba(126,232,199,0.12);
+    --warn: #f0c87a;
+    --warn-dim: rgba(240,200,122,0.1);
+  }
 
-<div class="days" id="day-tabs"></div>
-<div id="content"></div>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 5rem;
+  }
+
+  header {
+    margin-bottom: 2.5rem;
+  }
+
+  .header-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--text3);
+    margin-top: 0.6rem;
+    font-weight: 300;
+  }
+
+  /* Day tabs */
+  .day-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 2rem;
+    background: var(--bg2);
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  @media (max-width: 480px) {
+    .day-tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .tab {
+    padding: 9px 6px;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .tab .tab-day {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text3);
+    transition: color 0.15s;
+  }
+
+  .tab .tab-name {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    transition: color 0.15s;
+  }
+
+  .tab:hover {
+    background: var(--bg3);
+    color: var(--text2);
+  }
+
+  .tab:hover .tab-day,
+  .tab:hover .tab-name {
+    color: var(--text2);
+  }
+
+  .tab.active {
+    background: var(--bg3);
+    border: 1px solid var(--border-hover);
+  }
+
+  .tab.active .tab-day {
+    color: var(--accent);
+  }
+
+  .tab.active .tab-name {
+    color: var(--text);
+  }
+
+  /* Day header */
+  .day-header {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(1.4rem, 4vw, 1.75rem);
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .day-sub {
+    font-size: 13px;
+    color: var(--text3);
+    font-weight: 300;
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 1.5rem;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+    padding-left: 2px;
+  }
+
+  .section-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  /* Exercise row */
+  .exercise {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    transition: background 0.1s;
+  }
+
+  .exercise:last-child { border-bottom: none; }
+  .exercise:hover { background: var(--bg3); }
+
+  .ex-left { flex: 1; min-width: 0; }
+
+  .ex-name {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ex-note {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+    font-weight: 300;
+  }
+
+  .ex-sets {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ex-sets.empty { display: none; }
+
+  /* Flag badge */
+  .flag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    background: var(--warn-dim);
+    color: var(--warn);
+    border: 1px solid rgba(240,200,122,0.2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Cardio special */
+  .cardio-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cardio-note:last-child { border-bottom: none; }
+
+  .cardio-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  .cardio-text {
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .cardio-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+    font-weight: 300;
+  }
+
+  /* Footer note */
+  .footer-note {
+    margin-top: 2.5rem;
+    padding: 14px 16px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(126,232,199,0.15);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text2);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .footer-note strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* Animations */
+  .day-content {
+    animation: fadein 0.2s ease;
+  }
+
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="header-label">Training protocol</div>
+    <h1>Your <em>routine</em></h1>
+    <div class="header-sub">4 days · controlled tempo · 6–8 reps · progressive overload</div>
+  </header>
+
+  <div class="day-tabs" id="tabs"></div>
+  <div id="content"></div>
+</div>
 
 <script>
-const days=[
-  {id:"legs",label:"Day 1 — Legs",sub:"Lower body + core finisher",sections:[
-    {label:"quads",items:[
-      {name:"Leg press",note:"Wide stance hits glutes too",sets:"3 × 6–8"},
-      {name:"Leg extension",note:"Quad isolation, slow descent",sets:"3 × 6–8"},
-    ]},
-    {label:"hamstrings",items:[
-      {name:"Leg curl machine",note:"Don't skip this — balances knee health",sets:"3 × 6–8",flag:"don't skip"},
-    ]},
-    {label:"glutes",items:[
-      {name:"Hip thrust / glute machine",note:"Full squeeze at top",sets:"3 × 6–8"},
-    ]},
-    {label:"inner thigh",items:[
-      {name:"Adductor machine",note:"Slow and controlled",sets:"3 × 8–10"},
-    ]},
-    {label:"calves",items:[
-      {name:"Calf raise machine",note:"Full range, pause at top",sets:"3 × 10–12"},
-    ]},
-    {label:"core finisher",items:[
-      {name:"Hanging leg raises",note:"10 up, 5 each side alternating",sets:"2 × 20"},
-      {name:"Angled sit-up machine",note:"Optional — if energy allows",sets:"2 × 15"},
-    ]},
-  ]},
-  {id:"arms",label:"Day 2 — Arms & Shoulders",sub:"Biceps, triceps, delts + core finisher",sections:[
-    {label:"biceps",items:[
-      {name:"Cable bar curl",note:"Elbows stay pinned, slow lower",sets:"3 × 6–8"},
-      {name:"Cable strap curl",note:"Wrist strap, elbow at 90°",sets:"3 × 6–8"},
-    ]},
-    {label:"triceps",items:[
-      {name:"Seated pushdown machine",note:"Full extension, controlled return",sets:"3 × 6–8"},
-      {name:"Cable rope pushdown",note:"Flare hands at bottom",sets:"3 × 6–8"},
-    ]},
-    {label:"shoulders",items:[
-      {name:"Seated lateral raise",note:"Bench turned around, seat near-vertical",sets:"3 × 8–10"},
-      {name:"Rear delt cable pull",note:"Face pull or reverse fly — shoulder health",sets:"3 × 10–12"},
-    ]},
-    {label:"forearms",items:[
-      {name:"Wrist curl",note:"Both directions if possible",sets:"2 × 12"},
-    ]},
-    {label:"core finisher",items:[
-      {name:"Hanging leg raises",note:"10 up, 5 each side alternating",sets:"2 × 20"},
-      {name:"Angled sit-up machine",note:"Optional",sets:"2 × 15"},
-    ]},
-  ]},
-  {id:"chestback",label:"Day 3 — Chest & Back",sub:"Push + pull + core finisher",sections:[
-    {label:"chest",items:[
-      {name:"Chest press machine",note:"Mind-muscle, slow eccentric",sets:"3 × 6–8"},
-      {name:"Incline chest press machine",note:"Upper chest focus",sets:"3 × 6–8"},
-      {name:"Cable fly (crossing)",note:"Inner chest — hands cross slightly at peak",sets:"3 × 8–10"},
-    ]},
-    {label:"back",items:[
-      {name:"Seated row machine",note:"Squeeze scapula, slow return",sets:"3 × 6–8"},
-      {name:"Lat pulldown",note:"Wide grip, elbows drive down",sets:"3 × 6–8"},
-    ]},
-    {label:"core finisher",items:[
-      {name:"Hanging leg raises",note:"10 up, 5 each side alternating",sets:"2 × 20"},
-      {name:"Angled sit-up machine",note:"Optional",sets:"2 × 15"},
-    ]},
-  ]},
-  {id:"cardio",label:"Day 4 — Cardio",sub:"Low intensity, high consistency",sections:[
-    {label:"choose one",items:[
-      {name:"Stairmaster",note:"20–30 min, conversational pace",sets:""},
-      {name:"Treadmill incline walk",note:"5–8% incline, 5–6 km/h",sets:""},
-    ]},
-    {label:"notes",items:[
-      {name:"Target ~120–140 bpm",note:"Zone 2 — fat burning, recovery friendly",sets:""},
-      {name:"Grocery run after",note:"Plan your protein for the week",sets:""},
-    ]},
-  ]}
+const days = [
+  {
+    label: "Legs", day: "Day 1",
+    sub: "Lower body · core finisher",
+    sections: [
+      { label: "quads", items: [
+        { name: "Leg press", note: "Wide stance hits glutes too", sets: "3 × 6–8" },
+        { name: "Leg extension", note: "Quad isolation · slow descent", sets: "3 × 6–8" },
+      ]},
+      { label: "hamstrings", items: [
+        { name: "Leg curl machine", note: "Balances knee health", sets: "3 × 6–8", flag: "don't skip" },
+      ]},
+      { label: "glutes", items: [
+        { name: "Hip thrust / glute machine", note: "Full squeeze at top", sets: "3 × 6–8" },
+      ]},
+      { label: "inner thigh", items: [
+        { name: "Adductor machine", note: "Slow and controlled", sets: "3 × 8–10" },
+      ]},
+      { label: "calves", items: [
+        { name: "Calf raise machine", note: "Full range · pause at top", sets: "3 × 10–12" },
+      ]},
+      { label: "core finisher", items: [
+        { name: "Hanging leg raises", note: "10 up · 5 each side alternating", sets: "2 × 20" },
+        { name: "Angled sit-up machine", note: "Optional — if energy allows", sets: "2 × 15" },
+      ]},
+    ]
+  },
+  {
+    label: "Arms", day: "Day 2",
+    sub: "Arms · shoulders · core finisher",
+    sections: [
+      { label: "biceps", items: [
+        { name: "Cable bar curl", note: "Elbows stay pinned · slow lower", sets: "3 × 6–8" },
+        { name: "Cable strap curl", note: "Wrist strap · elbow at 90°", sets: "3 × 6–8" },
+      ]},
+      { label: "triceps", items: [
+        { name: "Seated pushdown machine", note: "Full extension · controlled return", sets: "3 × 6–8" },
+        { name: "Cable rope pushdown", note: "Flare hands at bottom", sets: "3 × 6–8" },
+      ]},
+      { label: "shoulders", items: [
+        { name: "Seated lateral raise", note: "Bench turned · seat near-vertical", sets: "3 × 8–10" },
+        { name: "Rear delt cable pull", note: "Face pull or reverse fly · shoulder health", sets: "3 × 10–12" },
+      ]},
+      { label: "forearms", items: [
+        { name: "Wrist curl", note: "Both directions if possible", sets: "2 × 12" },
+      ]},
+      { label: "core finisher", items: [
+        { name: "Hanging leg raises", note: "10 up · 5 each side alternating", sets: "2 × 20" },
+        { name: "Angled sit-up machine", note: "Optional", sets: "2 × 15" },
+      ]},
+    ]
+  },
+  {
+    label: "Chest & Back", day: "Day 3",
+    sub: "Push · pull · core finisher",
+    sections: [
+      { label: "chest", items: [
+        { name: "Chest press machine", note: "Mind-muscle · slow eccentric", sets: "3 × 6–8" },
+        { name: "Incline chest press machine", note: "Upper chest focus", sets: "3 × 6–8" },
+        { name: "Cable fly (crossing)", note: "Inner chest · hands cross at peak", sets: "3 × 8–10" },
+      ]},
+      { label: "back", items: [
+        { name: "Seated row machine", note: "Squeeze scapula · slow return", sets: "3 × 6–8" },
+        { name: "Lat pulldown", note: "Wide grip · elbows drive down", sets: "3 × 6–8" },
+      ]},
+      { label: "core finisher", items: [
+        { name: "Hanging leg raises", note: "10 up · 5 each side alternating", sets: "2 × 20" },
+        { name: "Angled sit-up machine", note: "Optional", sets: "2 × 15" },
+      ]},
+    ]
+  },
+  {
+    label: "Cardio", day: "Day 4",
+    sub: "Low intensity · high consistency",
+    cardio: true,
+    sections: [
+      { label: "choose one", items: [
+        { name: "Stairmaster", sub: "20–30 min · conversational pace" },
+        { name: "Treadmill incline walk", sub: "5–8% incline · 5–6 km/h" },
+      ]},
+      { label: "targets", items: [
+        { name: "Heart rate ~120–140 bpm", sub: "Zone 2 — fat burning · recovery friendly" },
+        { name: "Grocery run after", sub: "Plan your protein for the week" },
+      ]},
+    ]
+  }
 ];
 
-let active=0;
-function render(){
-  document.getElementById('day-tabs').innerHTML=days.map((d,i)=>`<button class="day-btn${i===active?' active':''}" onclick="setDay(${i})">${d.label}</button>`).join('');
-  const d=days[active];
-  document.getElementById('content').innerHTML=`
-    <div class="day-header">
-      <div class="day-title">${d.label}</div>
-      <div class="day-sub">${d.sub}</div>
-    </div>
-    ${d.sections.map(s=>`
+let active = 0;
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = days.map((d, i) => `
+    <button class="tab ${i === active ? 'active' : ''}" onclick="setDay(${i})">
+      <span class="tab-day">${d.day}</span>
+      <span class="tab-name">${d.label}</span>
+    </button>
+  `).join('');
+}
+
+function renderContent() {
+  const d = days[active];
+  const sectionsHTML = d.sections.map(s => {
+    const itemsHTML = d.cardio
+      ? s.items.map(e => `
+          <div class="cardio-note">
+            <div class="cardio-dot"></div>
+            <div>
+              <div class="cardio-text">${e.name}</div>
+              <div class="cardio-sub">${e.sub}</div>
+            </div>
+          </div>
+        `).join('')
+      : s.items.map(e => `
+          <div class="exercise">
+            <div class="ex-left">
+              <div class="ex-name">
+                ${e.name}
+                ${e.flag ? `<span class="flag">${e.flag}</span>` : ''}
+              </div>
+              ${e.note ? `<div class="ex-note">${e.note}</div>` : ''}
+            </div>
+            <div class="ex-sets ${e.sets ? '' : 'empty'}">${e.sets || ''}</div>
+          </div>
+        `).join('');
+
+    return `
       <div class="section">
         <div class="section-label">${s.label}</div>
-        ${s.items.map(e=>`
-          <div class="exercise">
-            <div>
-              <div class="ex-name">${e.name}${e.flag?`<span class="flag">${e.flag}</span>`:''}</div>
-              ${e.note?`<div class="ex-note">${e.note}</div>`:''}
-            </div>
-            ${e.sets?`<div class="ex-sets">${e.sets}</div>`:''}
-          </div>
-        `).join('')}
+        <div class="section-card">${itemsHTML}</div>
       </div>
-    `).join('')}
+    `;
+  }).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="day-content">
+      <div class="day-header">
+        <div class="day-title">${d.day} — ${d.label}</div>
+        <div class="day-sub">${d.sub}</div>
+      </div>
+      ${sectionsHTML}
+      <div class="footer-note">
+        <strong>Progressive overload:</strong> when all sets feel controlled and strong, add weight next session. Tempo matters more than load — slow eccentric, full range, no momentum.
+      </div>
+    </div>
   `;
 }
-function setDay(i){active=i;render();}
-render();
+
+function setDay(i) {
+  active = i;
+  renderTabs();
+  renderContent();
+}
+
+renderTabs();
+renderContent();
 </script>
+</body>
+</html>
