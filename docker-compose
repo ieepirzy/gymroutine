@@ -4,5 +4,5 @@ services:
     ports:
       - "10.8.0.1:8000:80"
     volumes:
-      - ./html:/usr/share/nginx/html:ro
+      - ./gym_routine.html:/usr/share/nginx/html:ro
     restart: unless-stopped
