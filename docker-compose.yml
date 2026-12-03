@@ -2,5 +2,5 @@ services:
   tools:
     build: .
     ports:
-      - "8000:80"
+      - "8000:8080"
     restart: unless-stopped
